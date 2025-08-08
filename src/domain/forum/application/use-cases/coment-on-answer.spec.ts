@@ -3,14 +3,17 @@ import { InMemoryAnswerRepository } from 'test/repositories/in-memory-answers-re
 import { ComentOnAnswerUseCase } from './coment-on-answer'
 import { makeAnswer } from 'test/factory/make-answer'
 import { InMemoryAnswerComentRepository } from 'test/repositories/in-memory-answer-coments-repository'
+import { InMemoryAnswerAttachmentRepository } from 'test/repositories/in-memory-answer-attachments-repository'
 
+let inMemoryAnswerAttachmntsRepository: InMemoryAnswerAttachmentRepository
 let inMemoryAnswerRepository: InMemoryAnswerRepository 
 let inMemoryAnswerComentRepository: InMemoryAnswerComentRepository
 let sut: ComentOnAnswerUseCase
 
 describe('Create Answer Coment', () => {
   beforeEach(() => {
-    inMemoryAnswerRepository = new InMemoryAnswerRepository()
+    inMemoryAnswerAttachmntsRepository = new InMemoryAnswerAttachmentRepository()
+    inMemoryAnswerRepository = new InMemoryAnswerRepository(inMemoryAnswerAttachmntsRepository)
     inMemoryAnswerComentRepository = new InMemoryAnswerComentRepository
     sut = new ComentOnAnswerUseCase(inMemoryAnswerRepository, inMemoryAnswerComentRepository)
   })

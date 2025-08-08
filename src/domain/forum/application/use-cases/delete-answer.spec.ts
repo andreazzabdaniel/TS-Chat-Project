@@ -3,13 +3,17 @@ import { DeleteAnswerUseCase } from './delete-answer'
 import { InMemoryAnswerRepository } from 'test/repositories/in-memory-answers-repository'
 import { makeAnswer } from 'test/factory/make-answer'
 import { NotAllowedError } from './error/not-alowed-error'
+import { InMemoryAnswerAttachmentRepository } from 'test/repositories/in-memory-answer-attachments-repository'
+import { makeAnswerAttachment } from 'test/factory/make-answer-attachment'
 
+let inMemoryAnswerAttachmntsRepository: InMemoryAnswerAttachmentRepository
 let inMemoryAnswerRepository: InMemoryAnswerRepository 
 let sut: DeleteAnswerUseCase
 
 describe('Delete Question Use Case', () => {
   beforeEach(() => {
-    inMemoryAnswerRepository = new InMemoryAnswerRepository()
+    inMemoryAnswerAttachmntsRepository = new InMemoryAnswerAttachmentRepository()
+    inMemoryAnswerRepository = new InMemoryAnswerRepository(inMemoryAnswerAttachmntsRepository)
     sut = new DeleteAnswerUseCase(inMemoryAnswerRepository)
   })
 
@@ -20,12 +24,24 @@ describe('Delete Question Use Case', () => {
 
     await inMemoryAnswerRepository.create(newAnswer)
 
+    inMemoryAnswerAttachmntsRepository.items.push(
+      makeAnswerAttachment({
+        answerId: newAnswer.id,
+        attachmentId: new UniqueEntitieID('1')
+      }),
+      makeAnswerAttachment({
+        answerId: newAnswer.id,
+        attachmentId: new UniqueEntitieID('2')
+      }),
+    )
+    
     await sut.execute({
        questionId: 'question01',
        authorId: 'author01'
     })
 
     expect(inMemoryAnswerRepository.items).toHaveLength(0)
+    expect(inMemoryAnswerAttachmntsRepository.items).toHaveLength(0)
   })
   
   it('shuld not be able to delete a question from another user', async () => {

@@ -1,11 +1,13 @@
 import { Entitie } from "@/core/entities/entities"
 import { UniqueEntitieID } from "@/core/entities/unique-entitie-id"
 import { Optional } from "@/core/types/optional"
+import { AnswerAttachmentList } from "./answer-attachment-list"
 
 export interface AnswerProps{
   content: string
   authorId: UniqueEntitieID
   questionId: UniqueEntitieID
+  attachments: AnswerAttachmentList
   createdAt: Date
   updatedAt?: Date
 }
@@ -21,6 +23,10 @@ export class Answer extends Entitie<AnswerProps>{
 
   get questionId(){
     return this.props.questionId
+  }
+
+  get attachment(){
+    return this.props.attachments
   }
 
   get createdAt(){
@@ -47,12 +53,18 @@ export class Answer extends Entitie<AnswerProps>{
     this.touch()
   }
   
+  set attachment(attachment: AnswerAttachmentList){
+    this.props.attachments = attachment
+    this.touch()
+  }
+
   static create(
-    props: Optional<AnswerProps, 'createdAt'>,
+    props: Optional<AnswerProps, 'createdAt' | 'attachments'>,
     id?: UniqueEntitieID
   ) {
     const answer = new Answer({
       ...props,
+      attachments: props.attachments ?? new AnswerAttachmentList(),
       createdAt: props.createdAt ?? new Date(),
     }, id)
 

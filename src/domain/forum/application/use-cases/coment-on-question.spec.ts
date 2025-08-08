@@ -2,14 +2,17 @@ import { InMemoryQuestionRepository } from 'test/repositories/in-memory-question
 import { InMemoryQestionComentRepository } from 'test/repositories/in-memory-question-coments-repository'
 import { ComentOnQuestionUseCase } from './coment-on-question'
 import { makeQuestion } from 'test/factory/make-question'
+import { InMemoryQuestionAttachmentRepository } from 'test/repositories/in-memory-question-attachment-repository'
 
+let inMemoryQestionAttachmentRepository: InMemoryQuestionAttachmentRepository
 let inMemoryQuestionRepository: InMemoryQuestionRepository 
 let inMemoryQuestionComentRepository: InMemoryQestionComentRepository
 let sut: ComentOnQuestionUseCase
 
 describe('Create Question Coment', () => {
   beforeEach(() => {
-    inMemoryQuestionRepository = new InMemoryQuestionRepository()
+    inMemoryQestionAttachmentRepository = new InMemoryQuestionAttachmentRepository()
+    inMemoryQuestionRepository = new InMemoryQuestionRepository(inMemoryQestionAttachmentRepository)
     inMemoryQuestionComentRepository = new InMemoryQestionComentRepository
     sut = new ComentOnQuestionUseCase(inMemoryQuestionRepository, inMemoryQuestionComentRepository)
   })

@@ -3,6 +3,7 @@ import { Slug } from "./value-objects/slug"
 import { UniqueEntitieID } from "@/core/entities/unique-entitie-id"
 import { Optional } from "@/core/types/optional"
 import dayjs from "dayjs"
+import { QuestionAttachmentList } from "./question-attachment-list"
 
 export interface QuestionProps{
   title: string 
@@ -10,6 +11,7 @@ export interface QuestionProps{
   content: string 
   authorId: UniqueEntitieID
   bestAnswerId?: UniqueEntitieID
+  attachments: QuestionAttachmentList
   createdAt: Date
   updatedAt?: Date
 }
@@ -33,6 +35,10 @@ export class Question extends AggregateRoot<QuestionProps>{
 
   get bestAnswerId(){
     return this.props.bestAnswerId
+  }
+
+  get attachments(){
+    return this.props.attachments
   }
 
   get createdAt(){
@@ -74,13 +80,19 @@ export class Question extends AggregateRoot<QuestionProps>{
     this.touch()
   }
 
+  set attachments(attachments: QuestionAttachmentList){
+    this.props.attachments = attachments
+    this.touch()
+  }
+
   static create(
-    props: Optional<QuestionProps, 'createdAt' | 'slug'>,
+    props: Optional<QuestionProps, 'createdAt' | 'slug' | 'attachments'>,
     id?: UniqueEntitieID
   ) {
     const question = new Question({
       ...props,
       slug: props.slug ?? Slug.createFromText(props.title),
+      attachments: props.attachments ?? new QuestionAttachmentList(),
       createdAt: props.createdAt ?? new Date(),
     }, id)
 
